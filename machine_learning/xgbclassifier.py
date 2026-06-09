@@ -4,10 +4,18 @@ from xgboost import XGBClassifier
 from sklearn.preprocessing import LabelEncoder
 import pickle
 import ast
-from sklearn.metrics import accuracy_score
 import numpy as np
+from sklearn.metrics import accuracy_score, f1_score, classification_report
+import matplotlib.pyplot as plt
 
-df = pd.read_csv("../BCCC-CIC-Bell-DNS-2024/output-of-full-dataset-pcap.csv")
+
+df = pd.read_csv("../BCCC-CIC-Bell-DNS-2024/dataset_imbalanced.csv")
+
+
+count = df["label"].value_counts()
+print(count)
+
+print("Raw dataset size:", len(df))
 
 
 def fix_list_feature(x):
@@ -38,6 +46,9 @@ for col in list_like_features:
     df[col] = df[col].apply(fix_list_feature)
 
 df["character_distribution"] = df["character_distribution"].apply(fix_dict_feature)
+
+
+df['dns_subdomain_name_length'] = df['dns_subdomain_name_length'].fillna(0)
 
 
 
@@ -77,20 +88,24 @@ y = encoder.fit_transform(y)
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-for depth in range(1, 10):
+print("Training set:", len(X_train))
+print("Test set:", len(X_test))
+
+
+for depth in range(1, 20):
     xgb_depth = XGBClassifier(n_estimators=200, max_depth=depth, random_state=42)
     xgb_depth.fit(X_train, y_train)
-    y_pred_xgb_depth = xgb_depth.predict(X_test)
-    f1_xgb_depth = accuracy_score(y_test, y_pred_xgb_depth)
-    print(f"XGBoost max_depth={depth}: {f1_xgb_depth}")
+    y_pred = xgb_depth.predict(X_test)
+    print(f"depth={depth} | acc={accuracy_score(y_test, y_pred):.4f} | "
+          f"f1={f1_score(y_test, y_pred, average='weighted'):.4f}")
 
 
 
-xgbclassifier = XGBClassifier(n_estimators=200, random_state=42)
+xgbclassifier = XGBClassifier(n_estimators=200, max_depth=9, random_state=42)
 xgbclassifier.fit(X_train, y_train)
 print("Accuracy Score:", xgbclassifier.score(X_test, y_test))
 
-
+print(classification_report(y_test, xgbclassifier.predict(X_test), target_names=encoder.classes_))
 
 with open("../model/dns_model_xgbclassifier.pkl", "wb") as f:
     pickle.dump(xgbclassifier, f)
@@ -103,7 +118,9 @@ print(xgbclassifier.feature_importances_)
 
 print("Model saved")
 
-
+importances = xgbclassifier.feature_importances_
+plt.barh(features, importances)
+plt.savefig("../figures/feature_importance.png", bbox_inches='tight')
 
 
 """

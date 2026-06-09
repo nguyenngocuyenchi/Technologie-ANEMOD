@@ -117,21 +117,18 @@ def extract_features_from_domain(domain: str) -> dict:
     
     # TTL stats
     try:
-        resolver = dns.resolver.Resolver()
-        response = resolver.resolve(domain, "A")
-        ttls = [response.rrset.ttl]
-        
-        features["ttl_values_min"] = min(ttls)
-        features["ttl_values_max"] = max(ttls)
-        features["ttl_values_mean"] = sum(ttls)/len(ttls)
-        features["ttl_values_variance"] = (
-            sum((x - features["ttl_values_mean"])**2 for x in ttls)/len(ttls)
-        )
-    except:
-        features["ttl_values_min"] = -1
-        features["ttl_values_max"] = -1
-        features["ttl_values_mean"] = -1
-        features["ttl_values_variance"] = -1
+        answers_A = dns.resolver.resolve(domain, 'A')
+        A_records = sorted({str(rdata) for rdata in answers_A})
+        features["distinct_A_records"] = len(A_records)
+        ttl = answers_A.rrset.ttl
+        features["ttl_values_min"] = ttl
+        features["ttl_values_max"] = ttl
+        features["ttl_values_mean"] = ttl
+        features["ttl_values_variance"] = 0  
+    except Exception:
+        features["distinct_A_records"] = 0
+        for f in ["ttl_values_min","ttl_values_max","ttl_values_mean","ttl_values_variance"]:
+            features[f] = -1
     
     return {k: features[k] for k in FEATURES if k in features}
 
