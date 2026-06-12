@@ -39,7 +39,7 @@ def character_entropy(domain):
     return entropy(probs, base=2)
 
 def max_sequence(s, pattern):
-    matches = re.findall(pattern, s)
+    matches = re.findall(pattern, s) 
     return max((len(m) for m in matches), default=0)
 
 def max_continuous_same_char_len(s):

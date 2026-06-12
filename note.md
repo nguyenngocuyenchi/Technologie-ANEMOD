@@ -184,11 +184,6 @@ GEMINI vs GROUND TRUTH
    macro avg       0.33      0.33      0.33         1
 weighted avg       1.00      1.00      1.00         1
 
-/home/uyenchi/Téléchargements/usbc/Alternance2526/anemod/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:620: UserWarning: A single label was found in 'y_true' and 'y_pred'. For the confusion matrix to have the correct shape, use the 'labels' parameter to pass all known labels.
-  warnings.warn(
-/home/uyenchi/Téléchargements/usbc/Alternance2526/anemod/.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:991: RuntimeWarning: invalid value encountered in scalar divide
-  k = xp.sum(w_mat * confusion) / xp.sum(w_mat * expected)
-Cohen's kappa (Gemini vs GT): nan
 
 ============================================================
 ACCURACY SUMMARY
