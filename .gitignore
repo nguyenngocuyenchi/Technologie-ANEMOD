@@ -1,9 +1,5 @@
 .venv/
+.venv_backup/
 __pycache__/
 *.pyc
-.env
-.DS_Store
-.env
-.env
-google_api_key.envapi_key.env
 *.env
